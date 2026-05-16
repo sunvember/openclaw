@@ -15,10 +15,20 @@ export function getInvalidPersistedCronJobReason(
     return "missing-id";
   }
   const schedule = candidate.schedule;
-  if (!schedule || typeof schedule !== "object" || Array.isArray(schedule)) {
+  if (!schedule || Array.isArray(schedule)) {
     return "missing-schedule";
   }
-  const scheduleRecord = schedule as Record<string, unknown>;
+  const scheduleRecord: Record<string, unknown> =
+    typeof schedule === "string"
+      ? ({ kind: "cron", expr: schedule } satisfies Record<string, unknown>)
+      : (schedule as Record<string, unknown>);
+  if (typeof schedule === "string") {
+    if (!schedule.trim()) {
+      return "missing-schedule";
+    }
+  } else if (typeof schedule !== "object") {
+    return "missing-schedule";
+  }
   const scheduleKind = scheduleRecord.kind;
   if (scheduleKind !== "at" && scheduleKind !== "every" && scheduleKind !== "cron") {
     return "invalid-schedule";
@@ -52,7 +62,9 @@ export function getInvalidPersistedCronJobReason(
   }
   if (payloadKind === "systemEvent") {
     const text = payloadRecord.text;
-    if (typeof text !== "string" || text.trim().length === 0) {
+    // Blank strings are structurally loadable. Execution records the skip
+    // reason in job state instead of silently hiding the persisted job.
+    if (typeof text !== "string") {
       return "invalid-payload";
     }
   }

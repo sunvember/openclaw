@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   validateCronAddParams,
   validateCronGetParams,
+  validateCronJob,
   validateCronListParams,
   validateCronRemoveParams,
   validateCronRunParams,
@@ -20,6 +21,35 @@ const minimalAddParams = {
 describe("cron protocol validators", () => {
   it("accepts minimal add params", () => {
     expect(validateCronAddParams(minimalAddParams)).toBe(true);
+  });
+
+  it("allows blank persisted system event text in cron job responses only", () => {
+    const job = {
+      id: "job-1",
+      name: "empty system event",
+      enabled: true,
+      createdAtMs: 1,
+      updatedAtMs: 1,
+      schedule: { kind: "cron", expr: "* * * * *" },
+      sessionTarget: "main",
+      wakeMode: "now",
+      payload: { kind: "systemEvent", text: "" },
+      state: {},
+    };
+
+    expect(validateCronJob(job)).toBe(true);
+    expect(
+      validateCronAddParams({
+        ...minimalAddParams,
+        payload: { kind: "systemEvent", text: "" },
+      }),
+    ).toBe(false);
+    expect(
+      validateCronUpdateParams({
+        id: "job-1",
+        patch: { payload: { kind: "systemEvent", text: "" } },
+      }),
+    ).toBe(false);
   });
 
   it("accepts current and custom session targets", () => {

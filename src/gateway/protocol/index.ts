@@ -741,6 +741,7 @@ export const validateSkillsDetailParams = lazyCompile<SkillsDetailParams>(Skills
 export const validateCronListParams = lazyCompile<CronListParams>(CronListParamsSchema);
 export const validateCronStatusParams = lazyCompile<CronStatusParams>(CronStatusParamsSchema);
 export const validateCronGetParams = lazyCompile<CronGetParams>(CronGetParamsSchema);
+export const validateCronJob = lazyCompile<CronJob>(CronJobSchema);
 export const validateCronAddParams = lazyCompile<CronAddParams>(CronAddParamsSchema);
 export const validateCronUpdateParams = lazyCompile<CronUpdateParams>(CronUpdateParamsSchema);
 export const validateCronRemoveParams = lazyCompile<CronRemoveParams>(CronRemoveParamsSchema);

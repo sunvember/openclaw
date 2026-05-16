@@ -512,7 +512,14 @@ export function normalizeCronJobInput(
     }
   }
 
-  if (isRecord(base.schedule)) {
+  if (typeof base.schedule === "string") {
+    const expr = normalizeOptionalString(base.schedule);
+    if (expr) {
+      next.schedule = { kind: "cron", expr };
+    } else {
+      delete next.schedule;
+    }
+  } else if (isRecord(base.schedule)) {
     next.schedule = coerceSchedule(base.schedule);
   } else if (!isRecord(next.schedule)) {
     const inferredSchedule = inferTopLevelSchedule(next);

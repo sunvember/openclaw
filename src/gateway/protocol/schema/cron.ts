@@ -182,6 +182,20 @@ export const CronPayloadSchema = Type.Union([
   }),
 ]);
 
+const CronJobPayloadSchema = Type.Union([
+  Type.Object(
+    {
+      kind: Type.Literal("systemEvent"),
+      text: Type.String(),
+    },
+    { additionalProperties: false },
+  ),
+  cronAgentTurnPayloadSchema({
+    message: NonEmptyString,
+    toolsAllow: Type.Array(Type.String()),
+  }),
+]);
+
 export const CronPayloadPatchSchema = Type.Union([
   Type.Object(
     {
@@ -342,7 +356,7 @@ export const CronJobSchema = Type.Object(
     schedule: CronScheduleSchema,
     sessionTarget: CronSessionTargetSchema,
     wakeMode: CronWakeModeSchema,
-    payload: CronPayloadSchema,
+    payload: CronJobPayloadSchema,
     delivery: Type.Optional(CronDeliverySchema),
     failureAlert: Type.Optional(Type.Union([Type.Literal(false), CronFailureAlertSchema])),
     state: CronJobStateSchema,
